@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для Сони</title>
+<meta name="claude:search" content="Интерактивная открытка-признание для Сони: зимняя ночь, снег, конверт с сургучом и сердце из огоньков.">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#14204a;--deep:#2b1b4f;--paper:#fff8f2;--rose:#ff6f91;--wax:#b3234a;--glow:#ffd8a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:linear-gradient(var(--night),var(--deep));color:var(--paper);font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+h1{font:400 clamp(44px,13vw,76px) "Marck Script",cursive;text-shadow:0 0 24px rgba(255,216,168,.5)}
+#env{position:relative;width:min(300px,82vw);aspect-ratio:3/2;margin-top:48px;border:0;background:#e9c9d3;border-radius:8px;cursor:pointer;box-shadow:0 20px 50px #0008;animation:float 3s ease-in-out infinite}
+#env i{position:absolute;inset:0}
+.flap{background:#f6dde4;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .7s}
+.front{background:#efd3dc;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+#seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:62px;height:62px;border-radius:50%;background:var(--wax);color:var(--paper);font:32px/62px "Marck Script",cursive;transition:opacity .3s}
+.hint{margin-top:28px;font-size:22px}
+.open .flap{transform:rotateX(180deg)}
+.open #seal{opacity:0}
+@keyframes float{50%{transform:translateY(-10px)}}
+#letter{display:none}
+#letter.show{display:flex;flex-direction:column;align-items:center;animation:up 1.2s both}
+@keyframes up{from{opacity:0;transform:translateY(60px)}}
+.love{font:400 clamp(52px,17vw,104px)/1.1 "Marck Script",cursive;color:var(--rose);text-shadow:0 0 30px #ff6f9188;margin:8px 0 18px}
+p.t{font-size:clamp(21px,5.8vw,26px);line-height:1.5;max-width:22em}
+#more{margin-top:26px;padding:12px 28px;border-radius:99px;border:1px solid var(--glow);background:none;color:var(--glow);font:italic 22px "Cormorant Garamond",serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <section id="start">
+    <h1>Соня, это тебе</h1>
+    <button id="env" aria-label="Открыть письмо"><i class="front"></i><i class="flap"></i><span id="seal">С</span></button>
+    <p class="hint">Нажми на конверт</p>
+  </section>
+  <section id="letter" aria-live="polite">
+    <h1>Соня,</h1>
+    <div class="love">я тебя люблю</div>
+    <p class="t" id="text">С тобой даже самый холодный зимний вечер становится тёплым. Мне очень хотелось, чтобы ты это знала.</p>
+    <button id="more">Зажечь сердце</button>
+  </section>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,heart=[],start=0;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+const snow=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.2+.6,v:Math.random()*.0012+.0004}));
+function light(){
+  start=performance.now();
+  heart=Array.from({length:90},(_,i)=>{const t=i/90*Math.PI*2;
+    return{hx:16*Math.sin(t)**3,hy:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),sx:Math.random()*W,sy:H+Math.random()*200}});
+}
+function draw(now){
+  x.clearRect(0,0,W,H);x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.75)';
+  for(const s of snow){if(!calm){s.y=(s.y+s.v)%1}
+    x.beginPath();x.arc(s.x*W+Math.sin(now/1500+s.r*9)*8,s.y*H,s.r,0,7);x.fill()}
+  if(heart.length){
+    const k=calm?1:Math.min(1,(now-start)/2200),e=1-(1-k)**3;
+    const sc=Math.min(W,H)/36*(k==1&&!calm?1+Math.sin(now/300)*.025:1);
+    x.shadowBlur=14;x.shadowColor='#ff6f91';
+    heart.forEach((p,i)=>{x.fillStyle=i%3?'#ff6f91':'#ffd8a8';
+      const tx=W/2+p.hx*sc,ty=H/2+p.hy*sc;
+      x.beginPath();x.arc(p.sx+(tx-p.sx)*e,p.sy+(ty-p.sy)*e,3,0,7);x.fill()});
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+const $=id=>document.getElementById(id);
+$('env').onclick=()=>{$('env').classList.add('open');$('env').disabled=true;
+  setTimeout(()=>{$('start').style.display='none';$('letter').classList.add('show')},calm?0:900)};
+$('more').onclick=()=>{light();$('text').style.visibility='hidden';
+  document.querySelector('#letter h1').style.visibility='hidden';$('more').textContent='Зажечь ещё раз'};
+</script>
+</body>
+</html>
